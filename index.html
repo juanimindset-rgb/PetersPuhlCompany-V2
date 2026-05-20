@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetersPuhl Company — Portal de Inversión Inmobiliaria Curada</title>
+    
+    <!-- Google Fonts: Editorial Serif (Cormorant Garamond) & Sans Interface (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Configuración del tema de Lujo Silencioso -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        lux: {
+                            gold: '#C5A880',
+                            goldlight: '#E5D5C0',
+                            bg: '#FAF9F6',
+                            card: '#FFFFFF',
+                            text: '#1C1B19',
+                            muted: '#6E6C68',
+                            border: '#E8E5DF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF9F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5A880;
+            border-radius: 2px;
+        }
+        .fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body 
+    x-data="{
+        searchQuery: '',
+        selectedType: 'all',
+        selectedLocation: 'all',
+        selectedOperation: 'all',
+        selectedProperty: null,
+        isAiChatOpen: false,
+        isPublishModalOpen: false,
+        containerSize: '30',
+        containerFinish: 'premium',
+        chatMessages: [
+            { sender: 'ai', text: 'Bienvenido a la Conserjería de PetersPuhl. ¿Le interesa conocer los pliegos de bases de algún lote, los barrios cerrados en desarrollo o coordinar una visita a la fábrica de Casas Container en La Plata?', time: 'Justo ahora' }
+        ],
+        chatInput: '',
+        aiIsTyping: false,
+        
+        // Base de datos de precios oficial de Casas Container proporcionada por el usuario
+        containerPricing: {
+            '15': { 'standard': 17500, 'premium': 19500 },
+            '30': { 'standard': 21500, 'premium': 27500 },
+            '45': { 'standard': 32000, 'premium': 38000 },
+            '60': { 'standard': 40000, 'premium': 46000 }
+        },
+
+        properties: [
+            {
+                id: 'PP-0071',
+                title: 'Finca Las Araucarias Club de Campo',
+                type: 'countrys',
+                location: 'city-bell',
+                operation: 'venta',
+                price: 115000,
+                roi: '11.8%',
+                desc: 'Lote premium en exclusivo country consolidado de City Bell. Orientación norte, fondo libre sobre arboleda añeja y seguridad perimetral de triple anillo.',
+                img: 'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=800&q=80',
+                specs: 'Terreno de 1050m² — Expensas al día — Acceso rápido por autopista La Plata-Buenos Aires.'
+            },
+            {
+                id: 'PP-0072',
+                title: 'Penthouse Madero Sky',
+                type: 'departamentos',
+                location: 'madero',
+                operation: 'alquiler-temporal',
+                price: 2400,
+                roi: '9.4%',
+                desc: 'Residencia de altísimo nivel totalmente amoblada con diseño italiano. Vistas directas al dique, servicio de conserjería 24hs y helipuerto habilitado en el complejo.',
+                img: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80',
+                specs: '2 Dormitorios en suite — 145m² cubiertos — Alquiler mensual temporario con todo incluido.'
+            },
+            {
+                id: 'PP-0073',
+                title: 'Casas Container Premium La Plata',
+                type: 'containers',
+                location: 'la-plata',
+                operation: 'venta',
+                price: 27500,
+                roi: '14.5%',
+                desc: 'Módulo de 30m² cubiertos llave en mano. Estructura naval ultra resistente con aislación pasiva de poliuretano expandido, carpintería DVH anodizada y decks de madera tratada instalados.',
+                img: 'https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=800&q=80',
+                specs: '30m² totales — Revestimiento interior en placas de yeso pintadas — Baño completo de diseño.'
+            },
+            {
+                id: 'PP-0074',
+                title: 'Chalet de Categoría en Las Lomas',
+                type: 'countrys',
+                location: 'canning',
+                operation: 'venta',
+                price: 385000,
+                roi: '8.2%',
+                desc: 'Propiedad con detalles de piedra y madera noble en exclusivo barrio de Canning. Piscina climatizada, quincho totalmente equipado y suite principal con vestidor y jacuzzi.',
+                img: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80',
+                specs: '4 Dormitorios — 320m² cubiertos sobre lote de 900m² — Expensas controladas.'
+            },
+            {
+                id: 'PP-0075',
+                title: 'Oficinas Corporativas Plaza Moreno',
+                type: 'oficinas',
+                location: 'la-plata',
+                operation: 'alquiler',
+                price: 1800,
+                roi: '10.1%',
+                desc: 'Semipiso de oficinas triple A sobre el eje cívico de La Plata. Plantas libres de alta eficiencia, cielorraso técnico y climatización central VRV instalada.',
+                img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
+                specs: '160m² de área útil divisible — 2 Cocheras cubiertas con portón automatizado.'
+            },
+            {
+                id: 'PP-0076',
+                title: 'La Plata Norte Loft Suite',
+                type: 'departamentos',
+                location: 'la-plata',
+                operation: 'alquiler-temporal',
+                price: 750,
+                roi: '12.0%',
+                desc: 'Excelente departamento tipo loft ideal para estudiantes o profesionales. Ubicación estratégica, bajas expensas y totalmente equipado con electrodomésticos eficientes.',
+                img: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=800&q=80',
+                specs: 'Monoambiente divisible de 42m² — Balcón al frente — Preinstalación de paneles solares en terraza común.'
+            }
+        ],
+
+        getCalculatedPrice() {
+            return this.containerPricing[this.containerSize][this.containerFinish];
+        },
+
+        getContainerFinancing() {
+            let total = this.getCalculatedPrice();
+            let adelanto = total * 0.40; // 40%
+            let saldo = total - adelanto;
+            let cuotaFija = saldo / 24; // 24 cuotas de simulación
+            return {
+                total: total,
+                adelanto: Math.round(adelanto),
+                cuota: Math.round(cuotaFija)
+            };
+        },
+
+        filterProperties() {
+            return this.properties.filter(p => {
+                const matchQuery = p.title.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
+                                   p.desc.toLowerCase().includes(this.searchQuery.toLowerCase());
+                const matchType = this.selectedType === 'all' || p.type === this.selectedType;
+                const matchLoc = this.selectedLocation === 'all' || p.location === this.selectedLocation;
+                const matchOp = this.selectedOperation === 'all' || p.operation === this.selectedOperation;
+
+                return matchQuery && matchType && matchLoc && matchOp;
+            });
+        },
+
+        async enviarMensajeIA() {
+            if (!this.chatInput.trim()) return;
+            const usrMsg = this.chatInput;
+            this.chatMessages.push({ sender: 'user', text: usrMsg, time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) });
+            this.chatInput = '';
+            this.aiIsTyping = true;
+            
+            this.$nextTick(() => {
+                const el = document.getElementById('chat-history-container');
+                if(el) el.scrollTop = el.scrollHeight;
+            });
+
+            try {
+                const systemPrompt = `Actúa como el Consultor Inmobiliario Inteligente de la prestigiosa firma PetersPuhl Company en Argentina.
+                La empresa se dedica a inversiones de alto nivel, desarrollo de proyectos sustentables, administración de propiedades de lujo y la división 'Casas Container La Plata'.
+                Posees los siguientes datos institucionales oficiales de la empresa:
+                - Activos administrados (AUM): $1,420,500,000 USD (crecimiento del +14.2% interanual).
+                - Tasa promedio de ocupación de cartera: 96.4%.
+                - Rendimiento promedio anual del holding: 10.82%.
+                - Oficinas en Puerto Madero (Buenos Aires) y La Plata.
+                - Lista oficial de precios vigentes de Casas Container:
+                    * 15m²: Standard ($17.500 USD) | Premium ($19.500 USD)
+                    * 30m²: Standard ($21.500 USD) | Premium ($27.500 USD)
+                    * 45m²: Standard ($32.000 USD) | Premium ($38.000 USD)
+                    * 60m²: Standard ($40.000 USD) | Premium ($46.000 USD)
+                    Financiación directa de fábrica: 40% de anticipo inicial, saldo a convenir en cuotas fijas en dólares o pesificadas ajustables por Índice CAC (Cámara Argentina de la Construcción).
+                Instrucciones:
+                1. Sé extremadamente sofisticado, educado, formal y corporativo, usando modismos sobrios argentinos pero con nivel internacional.
+                2. Proporciona respuestas de alto nivel sobre propiedades, inversiones y los modelos de containers.
+                3. Incentiva siempre a agendar una llamada de asesoramiento patrimonial o visita a showroom.`;
+
+                const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=';
+                const payload = {
+                    contents: [{ parts: [{ text: usrMsg }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    }
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const aiResponseText = result?.candidates?.[0]?.content?.parts?.[0]?.text || 
+                    'Le pedimos disculpas por este inconveniente temporal en nuestro canal. Le sugerimos contactar directamente a nuestros directores de cuentas vía WhatsApp.';
+
+                this.chatMessages.push({
+                    sender: 'ai',
+                    text: aiResponseText,
+                    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                });
+            } catch (err) {
+                this.chatMessages.push({
+                    sender: 'ai',
+                    text: 'Disculpe las molestias, poseo dificultades momentáneas de enlace. Por favor, utilice nuestra línea directa de WhatsApp para ser atendido por un consultor humano de inmediato.',
+                    time: 'Justo ahora'
+                });
+            } finally {
+                this.aiIsTyping = false;
+                this.$nextTick(() => {
+                    const el = document.getElementById('chat-history-container');
+                    if(el) el.scrollTop = el.scrollHeight;
+                });
+            }
+        }
+    }"
+    class="bg-lux-bg text-lux-text font-sans antialiased selection:bg-lux-goldlight selection:text-lux-text"
+>
+
+    <!-- Navigation Header -->
+    <nav class="sticky top-0 z-40 w-full bg-lux-bg/95 backdrop-blur-md border-b border-lux-border transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex items-center justify-between">
+                
+                <!-- Logo brand -->
+                <div class="flex items-center gap-3.5">
+                    <div class="h-11 w-11 border border-lux-gold flex items-center justify-center font-serif text-2xl text-lux-gold font-light">
+                         P
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-medium tracking-tight font-serif text-lux-text">
+                            PetersPuhl <span class="text-xs tracking-widest font-sans font-light uppercase opacity-75">Company</span>
+                        </h1>
+                        <p class="text-[9px] tracking-widest uppercase opacity-50 text-lux-muted font-sans">
+                            Holding Inmobiliario
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation links modified as requested -->
+                <div class="hidden md:flex items-center gap-9 text-[11px] font-medium uppercase tracking-[0.2em] text-lux-muted">
+                    <a href="#buscador" class="hover:text-lux-text transition-colors">Ventas & Lotes</a>
+                    <a href="#buscador" @click="selectedOperation = 'alquiler'" class="hover:text-lux-text transition-colors">Alquileres</a>
+                    <a href="#buscador" @click="selectedOperation = 'alquiler-temporal'" class="hover:text-lux-text transition-colors">Temporarios</a>
+                    <a href="#buscador" @click="selectedType = 'countrys'" class="hover:text-lux-text transition-colors">Countrys</a>
+                    <a href="#modelos-containers" class="hover:text-lux-text transition-colors text-lux-gold font-semibold">Casas Container</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Elegant Publish Button -->
+                    <button @click="isPublishModalOpen = true"
+                       class="px-5 py-2.5 text-[10px] font-semibold uppercase tracking-widest border border-lux-text hover:bg-lux-text hover:text-white transition-all duration-300">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Publicar Propiedad
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Title & Curator Header -->
+    <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 sm:mt-16 text-center space-y-4">
+        <span class="text-[10px] uppercase tracking-[0.3em] text-lux-gold font-medium">Inversiones & Portfolio Curado de Alta Gama</span>
+        <h2 class="text-4xl sm:text-6xl font-light font-serif tracking-tight text-lux-text">
+            Buscador del <span class="italic font-normal">Holding Inmobiliario</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-lux-muted font-light max-w-2xl mx-auto leading-relaxed">
+            Filtre y analice las oportunidades de tierras, barrios cerrados, alquileres corporativos y las prestigiosas Casas Container La Plata del holding de manera transparente y eficiente.
+        </p>
+    </header>
+
+    <!-- CURATED SEARCH INTERFACE ENGINE -->
+    <section id="buscador" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <div class="bg-white border border-lux-border p-6 sm:p-8 shadow-sm">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+                
+                <!-- Keyword Text Input -->
+                <div class="lg:col-span-4 space-y-2">
+                    <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted">Buscar por Palabra Clave</label>
+                    <div class="relative">
+                        <input type="text" 
+                               x-model="searchQuery"
+                               placeholder="Ej: Lote, Country, Madero, City Bell..." 
+                               class="w-full p-3.5 pl-10 text-xs bg-lux-bg text-lux-text border border-lux-border focus:ring-1 focus:ring-lux-gold focus:outline-none focus:bg-white transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-4 text-xs text-lux-muted"></i>
+                    </div>
+                </div>
+
+                <!-- Asset Type Selector -->
+                <div class="lg:col-span-2 space-y-2">
+                    <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted">Categoría de Propiedad</label>
+                    <select x-model="selectedType" class="w-full p-3.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:ring-1 focus:ring-lux-gold focus:outline-none">
+                        <option value="all">Todas las categorías</option>
+                        <option value="countrys">Countrys & Barrios Cerrados</option>
+                        <option value="departamentos">Departamentos de Categoría</option>
+                        <option value="containers">Casas Container</option>
+                        <option value="oficinas">Oficinas Comerciales</option>
+                    </select>
+                </div>
+
+                <!-- Location Selector -->
+                <div class="lg:col-span-3 space-y-2">
+                    <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted">Ubicación Estratégica</label>
+                    <select x-model="selectedLocation" class="w-full p-3.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:ring-1 focus:ring-lux-gold focus:outline-none">
+                        <option value="all">Todas las zonas</option>
+                        <option value="la-plata">La Plata (Casco Urbano)</option>
+                        <option value="city-bell">City Bell / Gonnet</option>
+                        <option value="madero">Puerto Madero (Bs. As.)</option>
+                        <option value="canning">Canning / Zona Sur</option>
+                    </select>
+                </div>
+
+                <!-- Operation Status -->
+                <div class="lg:col-span-3 space-y-2">
+                    <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted">Tipo de Contrato / Operación</label>
+                    <select x-model="selectedOperation" class="w-full p-3.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:ring-1 focus:ring-lux-gold focus:outline-none">
+                        <option value="all">Todas las operaciones</option>
+                        <option value="venta">Venta / Fideicomiso</option>
+                        <option value="alquiler">Alquiler Tradicional</option>
+                        <option value="alquiler-temporal">Alquiler Temporario (USD)</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Active Filters Indicators -->
+            <div class="flex flex-wrap gap-2.5 mt-6 pt-5 border-t border-lux-border text-[9px] uppercase font-semibold text-lux-muted items-center">
+                 <span>Filtros activos:</span>
+                 <template x-if="selectedType !== 'all'">
+                     <span class="px-2.5 py-1 bg-lux-gold/10 text-lux-gold border border-lux-gold/20 flex items-center gap-1">Categoría: <span x-text="selectedType"></span> <i class="fa-solid fa-xmark cursor-pointer" @click="selectedType = 'all'"></i></span>
+                 </template>
+                 <template x-if="selectedLocation !== 'all'">
+                     <span class="px-2.5 py-1 bg-lux-gold/10 text-lux-gold border border-lux-gold/20 flex items-center gap-1">Lugar: <span x-text="selectedLocation"></span> <i class="fa-solid fa-xmark cursor-pointer" @click="selectedLocation = 'all'"></i></span>
+                 </template>
+                 <template x-if="selectedOperation !== 'all'">
+                     <span class="px-2.5 py-1 bg-lux-gold/10 text-lux-gold border border-lux-gold/20 flex items-center gap-1">Contrato: <span x-text="selectedOperation"></span> <i class="fa-solid fa-xmark cursor-pointer" @click="selectedOperation = 'all'"></i></span>
+                 </template>
+                 <button @click="selectedType = 'all'; selectedLocation = 'all'; selectedOperation = 'all'; searchQuery = ''" class="text-lux-text hover:underline tracking-widest font-bold ml-auto cursor-pointer">Limpiar filtros</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- DYNAMIC LISTINGS GRID -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 mb-20">
+        
+        <!-- Results count display as requested -->
+        <div class="flex justify-between items-center mb-6 text-xs text-lux-muted">
+             <span>Mostrando <strong class="text-lux-text font-semibold" x-text="filterProperties().length"></strong> activos de un universo simulado de <strong class="text-lux-text font-bold text-sm">117 Propiedades e Inmuebles de PETERS PUHL COMPANY</strong>.</span>
+        </div>
+
+        <!-- Empty State -->
+        <div x-show="filterProperties().length === 0" class="text-center py-20 border border-lux-border bg-white" style="display: none;">
+             <i class="fa-solid fa-building-circle-exclamation text-3xl text-lux-gold mb-3"></i>
+             <h4 class="text-lg font-serif text-lux-text font-light">No se encontraron activos bajo esos criterios</h4>
+             <p class="text-xs text-lux-muted font-light mt-1">Intente remover o ampliar los filtros del buscador.</p>
+        </div>
+
+        <!-- Loop grid properties -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <template x-for="item in filterProperties()" :key="item.id">
+                <div class="fade-in bg-white border border-lux-border shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+                    
+                    <div>
+                        <!-- Image Container with floating tags -->
+                        <div class="relative h-56 overflow-hidden bg-lux-bg border-b border-lux-border">
+                            <img :src="item.img" :alt="item.title" class="w-full h-full object-cover grayscale-[10%] hover:scale-105 transition-transform duration-700">
+                            
+                            <!-- Category badge -->
+                            <div class="absolute top-4 left-4 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-widest bg-white/95 text-lux-text border border-lux-border/60 shadow-sm" x-text="item.type"></div>
+                            
+                            <!-- ROI Badge -->
+                            <div class="absolute bottom-4 right-4 px-3 py-1.5 text-[10px] font-serif tracking-tight bg-lux-text text-lux-gold border border-lux-gold/25 shadow-sm">
+                                 Tasa Rentabilidad: <strong class="font-semibold" x-text="item.roi"></strong>
+                            </div>
+                        </div>
+
+                        <!-- Card text content -->
+                        <div class="p-6 space-y-3.5">
+                            <div class="flex justify-between items-baseline gap-2">
+                                <span class="text-[9px] font-mono uppercase text-lux-muted tracking-wider" x-text="item.id + ' • ' + item.location"></span>
+                                <span class="px-2 py-0.5 text-[8px] font-semibold uppercase tracking-widest bg-lux-gold/10 text-lux-gold border border-lux-gold/20" x-text="item.operation.replace('-', ' ')"></span>
+                            </div>
+
+                            <h3 class="text-xl font-serif text-lux-text font-light tracking-tight hover:text-lux-gold transition-colors" x-text="item.title"></h3>
+                            <p class="text-xs text-lux-muted leading-relaxed font-light line-clamp-3" x-text="item.desc"></p>
+                        </div>
+                    </div>
+
+                    <!-- Card pricing and primary CTA -->
+                    <div class="px-6 pb-6 pt-4 border-t border-lux-border flex items-center justify-between">
+                        <div>
+                             <span class="text-[8px] uppercase tracking-wider text-lux-muted block">Inversión Desde</span>
+                             <span class="text-base font-serif font-light text-lux-gold" x-text="'$' + item.price.toLocaleString() + ' USD'"></span>
+                        </div>
+                        <button @click="selectedProperty = item" 
+                                class="px-4 py-2 text-[9px] font-semibold uppercase tracking-widest bg-lux-text text-white hover:bg-lux-gold hover:text-white transition-all duration-300">
+                             Dossier Privado <i class="fa-solid fa-arrow-right-long ml-1"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </template>
+        </div>
+
+    </main>
+
+    <!-- SPECIAL DETACHED DIVISION: CASAS CONTAINER LA PLATA -->
+    <section id="modelos-containers" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 py-16 border-t border-lux-border">
+        <div class="bg-white border border-lux-border p-8 sm:p-12 shadow-sm">
+            <div class="text-center space-y-3 max-w-2xl mx-auto mb-12">
+                <span class="text-[9px] uppercase font-semibold tracking-[0.3em] text-lux-gold">Línea de Construcción Modular</span>
+                <h3 class="text-3xl sm:text-4xl font-light font-serif tracking-tight text-lux-text">Casas Container La Plata</h3>
+                <p class="text-xs text-lux-muted font-light leading-relaxed">
+                    Fabricación industrial premium llave en mano. Estructuras de contenedores marítimos reacondicionados bajo normas pasivas térmicas y acústicas europeas de primer nivel.
+                </p>
+            </div>
+
+            <!-- Double Column: Price List & Interactive Calculator -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Price List Matrix (6 Columns) -->
+                <div class="lg:col-span-6 space-y-6">
+                    <h4 class="text-xs uppercase font-semibold tracking-wider text-lux-text border-b border-lux-border pb-3">
+                        <i class="fa-solid fa-list-check text-lux-gold mr-1.5"></i> Lista de Precios Oficial (USD)
+                    </h4>
+                    
+                    <div class="divide-y divide-lux-border">
+                        <!-- Row 15m² -->
+                        <div class="py-3 flex justify-between items-center">
+                            <div>
+                                <h5 class="text-sm font-semibold text-lux-text">Modelo 15m² (Monoambiente Petit)</h5>
+                                <p class="text-[10px] text-lux-muted font-light">Ideal para oficina en casa, vestidor externo o studio premium.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-mono font-bold text-lux-text">Standard: <strong class="text-lux-gold font-serif text-sm">$17.500</strong></span>
+                                <span class="block text-xs font-mono font-bold text-lux-text">Premium: <strong class="text-lux-gold font-serif text-sm">$19.500</strong></span>
+                            </div>
+                        </div>
+                        <!-- Row 30m² -->
+                        <div class="py-3 flex justify-between items-center">
+                            <div>
+                                <h5 class="text-sm font-semibold text-lux-text">Modelo 30m² (Suite Confort)</h5>
+                                <p class="text-[10px] text-lux-muted font-light">Espacio perfecto para un monoambiente de fin de semana o cabaña de alquiler.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-mono font-bold text-lux-text">Standard: <strong class="text-lux-gold font-serif text-sm">$21.500</strong></span>
+                                <span class="block text-xs font-mono font-bold text-lux-text">Premium: <strong class="text-lux-gold font-serif text-sm">$27.500</strong></span>
+                            </div>
+                        </div>
+                        <!-- Row 45m² -->
+                        <div class="py-3 flex justify-between items-center">
+                            <div>
+                                <h5 class="text-sm font-semibold text-lux-text">Modelo 45m² (Doble Módulo L)</h5>
+                                <p class="text-[10px] text-lux-muted font-light">Estructura expandida en formato L de dos ambientes amplios.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-mono font-bold text-lux-text">Standard: <strong class="text-lux-gold font-serif text-sm">$32.000</strong></span>
+                                <span class="block text-xs font-mono font-bold text-lux-text">Premium: <strong class="text-lux-gold font-serif text-sm">$38.000</strong></span>
+                            </div>
+                        </div>
+                        <!-- Row 60m² -->
+                        <div class="py-3 flex justify-between items-center">
+                            <div>
+                                <h5 class="text-sm font-semibold text-lux-text">Modelo 60m² (Dúplex o Confort Familiar)</h5>
+                                <p class="text-[10px] text-lux-muted font-light">Residencia de dos niveles o gran planta baja con terminaciones sofisticadas.</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-mono font-bold text-lux-text">Standard: <strong class="text-lux-gold font-serif text-sm">$40.000</strong></span>
+                                <span class="block text-xs font-mono font-bold text-lux-text">Premium: <strong class="text-lux-gold font-serif text-sm">$46.000</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-lux-bg border border-lux-border/80">
+                         <h5 class="text-[10px] uppercase font-bold text-lux-gold mb-1"><i class="fa-solid fa-circle-info"></i> Beneficios Sostenibles de la Construcción Modular</h5>
+                         <p class="text-xs text-lux-muted leading-relaxed font-light">
+                             Nuestros contenedores cuentan con un proceso de arenado y tratamiento epoxi anticorrosivo de grado marino. La obra húmeda se reduce al 0% y el aislamiento con poliuretano expandido proyectado de 4 pulgadas garantiza un comportamiento térmico calificado A+ óptimo para cualquier clima de la provincia de Buenos Aires.
+                         </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Calculator (6 Columns) -->
+                <div class="lg:col-span-6 p-6 sm:p-8 bg-lux-bg border border-lux-border">
+                    <h4 class="text-xs uppercase font-semibold tracking-wider text-lux-text mb-6">
+                        <i class="fa-solid fa-calculator text-lux-gold mr-1.5"></i> Cotizador & Simulación Financiera
+                    </h4>
+
+                    <div class="space-y-6">
+                        <!-- Select Size -->
+                        <div>
+                            <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted mb-2">Seleccione Dimensión del Módulo</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                <button @click="containerSize = '15'" 
+                                        class="py-2.5 text-xs font-semibold border transition-all duration-300"
+                                        :class="containerSize === '15' ? 'bg-lux-text text-white border-lux-text': 'bg-white text-lux-text border-lux-border hover:border-lux-text'">
+                                    15 m²
+                                </button>
+                                <button @click="containerSize = '30'" 
+                                        class="py-2.5 text-xs font-semibold border transition-all duration-300"
+                                        :class="containerSize === '30' ? 'bg-lux-text text-white border-lux-text': 'bg-white text-lux-text border-lux-border hover:border-lux-text'">
+                                    30 m²
+                                </button>
+                                <button @click="containerSize = '45'" 
+                                        class="py-2.5 text-xs font-semibold border transition-all duration-300"
+                                        :class="containerSize === '45' ? 'bg-lux-text text-white border-lux-text': 'bg-white text-lux-text border-lux-border hover:border-lux-text'">
+                                    45 m²
+                                </button>
+                                <button @click="containerSize = '60'" 
+                                        class="py-2.5 text-xs font-semibold border transition-all duration-300"
+                                        :class="containerSize === '60' ? 'bg-lux-text text-white border-lux-text': 'bg-white text-lux-text border-lux-border hover:border-lux-text'">
+                                    60 m²
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Select Finishing -->
+                        <div>
+                            <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted mb-2">Nivel de Acabado & Detalles</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button @click="containerFinish = 'standard'" 
+                                        class="py-2.5 text-xs font-semibold border transition-all duration-300"
+                                        :class="containerFinish === 'standard' ? 'bg-lux-text text-white border-lux-text': 'bg-white text-lux-text border-lux-border hover:border-lux-text'">
+                                    Standard Confort
+                                </button>
+                                <button @click="containerFinish = 'premium'" 
+                                        class="py-2.5 text-xs font-semibold border transition-all duration-300"
+                                        :class="containerFinish === 'premium' ? 'bg-lux-text text-white border-lux-text': 'bg-white text-lux-text border-lux-border hover:border-lux-text'">
+                                    Premium Wood
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Budget display and payment structure -->
+                        <div class="p-4 bg-white border border-lux-border/80 space-y-3">
+                            <div class="flex justify-between items-center border-b border-lux-border pb-2.5">
+                                <span class="text-[9px] uppercase tracking-wider font-semibold text-lux-muted">Presupuesto de Obra Llave en mano</span>
+                                <span class="text-xl font-medium text-lux-gold font-serif" x-text="'$' + getContainerFinancing().total.toLocaleString() + ' USD'"></span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-lux-muted">
+                                <span>Adelanto Sugerido de Firma (40%)</span>
+                                <span class="font-medium text-lux-text" x-text="'$' + getContainerFinancing().adelanto.toLocaleString() + ' USD'"></span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs p-3.5 bg-lux-bg border-t border-lux-border">
+                                <div class="space-y-0.5">
+                                    <span class="font-semibold text-[10px] uppercase tracking-wider block">Plan de Cuotas Sugerido</span>
+                                    <span class="text-[9px] text-lux-muted block font-light">24 cuotas fijas de saldo restante</span>
+                                </div>
+                                <span class="font-semibold text-sm text-lux-text" x-text="'$' + getContainerFinancing().cuota.toLocaleString() + ' USD / mes'"></span>
+                            </div>
+                        </div>
+
+                        <!-- CTA buttons -->
+                        <div class="grid grid-cols-2 gap-2">
+                             <button @click="isAiChatOpen = true; chatInput = 'Hola, solicito presupuesto formal y pliegos técnicos de la Casa Container de ' + containerSize + 'm² en acabado ' + containerFinish.toUpperCase() + '.'; enviarMensajeIA();" 
+                                     class="py-3 text-[10px] font-semibold uppercase tracking-widest bg-lux-text text-white hover:bg-lux-gold transition-colors duration-300">
+                                 Cotizar Ahora <i class="fa-solid fa-angle-right ml-1"></i>
+                             </button>
+                             <a href="#contacto" 
+                                class="py-3 text-[10px] font-semibold uppercase tracking-widest border border-lux-text text-lux-text hover:bg-white transition-colors duration-300 text-center">
+                                 Agendar Asesoría
+                             </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- INMERSIVE PROPERTY DETAIL MODAL -->
+    <div x-show="selectedProperty" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto bg-lux-text/65 backdrop-blur-md flex items-center justify-center p-4"
+         style="display: none;">
+         
+         <!-- Inner modal card wrapper -->
+         <div class="bg-white border border-lux-border w-full max-w-4xl p-6 sm:p-10 shadow-2xl relative" @click.away="selectedProperty = null">
+             
+              <!-- Close button -->
+              <button @click="selectedProperty = null" class="absolute top-6 right-6 text-lg text-lux-muted hover:text-lux-text cursor-pointer">
+                  <i class="fa-solid fa-xmark"></i>
+              </button>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start mt-4" x-if="selectedProperty">
+                   
+                   <!-- Modal Left Image/Visual -->
+                   <div class="md:col-span-6 space-y-4">
+                        <div class="aspect-[4/3] bg-lux-bg border border-lux-border p-1 shadow-sm overflow-hidden">
+                             <img :src="selectedProperty.img" :alt="selectedProperty.title" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <div class="p-4 bg-lux-bg border border-lux-border/80">
+                             <h4 class="text-[9px] uppercase tracking-[0.2em] font-semibold text-lux-gold mb-2 flex items-center gap-1.5">
+                                 <i class="fa-solid fa-calculator"></i> Análisis del Retorno del Activo
+                             </h4>
+                             <p class="text-xs text-lux-muted leading-relaxed font-light">
+                                  La rentabilidad bruta proyectada bajo contrato de locación o revalorización de tierra de este activo se rige por:
+                             </p>
+                             <p class="text-xs font-mono py-2 text-center text-lux-text bg-white border border-lux-border my-2">
+                                  $Rentabilidad \% = \frac{\text{Renta Anual Proyectada}}{\text{Inversión Inicial}} \times 100$
+                             </p>
+                             <div class="flex justify-between text-xs pt-1">
+                                  <span>Retorno Neto Estimado Anual:</span>
+                                  <strong class="text-lux-gold font-serif text-sm" x-text="selectedProperty.roi"></strong>
+                             </div>
+                        </div>
+                   </div>
+
+                   <!-- Modal Right Details & Form -->
+                   <div class="md:col-span-6 space-y-5">
+                        
+                        <div>
+                             <span class="text-[9px] font-mono uppercase text-lux-gold block tracking-widest" x-text="selectedProperty.id + ' • ' + selectedProperty.location.toUpperCase()"></span>
+                             <h3 class="text-2xl sm:text-3xl font-serif text-lux-text font-light tracking-tight mt-1" x-text="selectedProperty.title"></h3>
+                        </div>
+
+                        <div class="text-xs text-lux-muted leading-relaxed font-light space-y-2">
+                             <p x-text="selectedProperty.desc"></p>
+                             <p class="pt-2 border-t border-lux-border font-medium text-lux-text" x-text="selectedProperty.specs"></p>
+                        </div>
+
+                        <!-- Price display -->
+                        <div class="p-4 bg-lux-bg border border-lux-border flex justify-between items-center">
+                             <span class="text-[9px] uppercase tracking-wider text-lux-muted font-bold">Inversión Requerida</span>
+                             <span class="text-xl font-serif font-light text-lux-gold" x-text="'$' + selectedProperty.price.toLocaleString() + ' USD'"></span>
+                        </div>
+
+                        <!-- Private Dossier request form -->
+                        <div class="space-y-3 pt-2">
+                             <h4 class="text-[9px] uppercase tracking-widest font-semibold text-lux-text">Solicitud de Pliego Inmobiliario Reservado</h4>
+                             <div class="grid grid-cols-2 gap-2">
+                                  <input type="text" placeholder="Nombre completo" class="p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold">
+                                  <input type="tel" placeholder="Teléfono celular" class="p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold">
+                             </div>
+                             
+                             <div class="flex gap-2">
+                                  <button @click="selectedProperty = null; isAiChatOpen = true; chatInput = 'Solicito formalmente los pliegos y condiciones de venta del activo ' + selectedProperty.title + ' (' + selectedProperty.id + ') para análisis de mi directorio.'; enviarMensajeIA();"
+                                          class="flex-1 py-3 text-[10px] font-semibold uppercase tracking-widest bg-lux-text text-white hover:bg-lux-gold transition-all duration-300 text-center">
+                                       Agendar Entrevista Privada <i class="fa-solid fa-calendar-days ml-1"></i>
+                                  </button>
+                                  
+                                  <button class="px-4 py-3 border border-lux-border hover:bg-lux-bg transition-colors text-lux-text" title="Descargar Brochure">
+                                       <i class="fa-solid fa-file-pdf"></i>
+                                  </button>
+                             </div>
+                        </div>
+
+                   </div>
+
+              </div>
+
+         </div>
+    </div>
+
+    <!-- PUBLISH PROPERTY MODAL -->
+    <div x-show="isPublishModalOpen" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 overflow-y-auto bg-lux-text/65 backdrop-blur-md flex items-center justify-center p-4"
+         style="display: none;">
+         
+         <div class="bg-white border border-lux-border w-full max-w-xl p-6 sm:p-10 shadow-2xl relative" @click.away="isPublishModalOpen = false">
+             
+              <!-- Close button -->
+              <button @click="isPublishModalOpen = false" class="absolute top-6 right-6 text-lg text-lux-muted hover:text-lux-text cursor-pointer">
+                  <i class="fa-solid fa-xmark"></i>
+              </button>
+
+              <div class="space-y-5 mt-4">
+                  <div>
+                       <span class="text-[9px] font-mono uppercase text-lux-gold block tracking-widest">Publicar Activo</span>
+                       <h3 class="text-2xl font-serif text-lux-text font-light tracking-tight mt-1">Postulación de Propiedades al Holding</h3>
+                       <p class="text-xs text-lux-muted leading-relaxed font-light mt-2">
+                            En PetersPuhl evaluamos e incorporamos propiedades, terrenos y barrios cerrados que cumplan con nuestros exigentes estándares estéticos y de rentabilidad. Complete la ficha primaria para su análisis por nuestro directorio.
+                       </p>
+                  </div>
+
+                  <!-- Form inputs -->
+                  <div class="space-y-3 pt-2">
+                       <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[8px] uppercase tracking-wider text-lux-muted mb-1">Nombre de Contacto</label>
+                                <input type="text" class="w-full p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold">
+                            </div>
+                            <div>
+                                <label class="block text-[8px] uppercase tracking-wider text-lux-muted mb-1">Teléfono o WhatsApp</label>
+                                <input type="tel" class="w-full p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold">
+                            </div>
+                       </div>
+                       <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[8px] uppercase tracking-wider text-lux-muted mb-1">Tipo de Propiedad</label>
+                                <select class="w-full p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none">
+                                    <option>Terreno / Country</option>
+                                    <option>Departamento / Loft</option>
+                                    <option>Casa Residencial</option>
+                                    <option>Oficina / Local Comercial</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[8px] uppercase tracking-wider text-lux-muted mb-1">Ubicación aproximada</label>
+                                <input type="text" placeholder="Ej: La Plata, Gonnet..." class="w-full p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold">
+                            </div>
+                       </div>
+                       <div>
+                            <label class="block text-[8px] uppercase tracking-wider text-lux-muted mb-1">Breve descripción & Valor de tasación estimado (USD)</label>
+                            <textarea rows="3" class="w-full p-2.5 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold"></textarea>
+                       </div>
+
+                       <div class="flex gap-2 pt-2">
+                            <button @click="isPublishModalOpen = false; isAiChatOpen = true; chatInput = 'Hola, acabo de enviar una solicitud para postular mi propiedad al holding. Me interesa conocer sus esquemas de comisión y plazos de tasación.'; enviarMensajeIA();"
+                                    class="w-full py-3.5 text-[10px] font-semibold uppercase tracking-widest bg-lux-text text-white hover:bg-lux-gold transition-all duration-300 text-center">
+                                 Enviar Ficha para Evaluación Directa
+                            </button>
+                       </div>
+                  </div>
+              </div>
+         </div>
+    </div>
+
+    <!-- Audited Consultation & Direct Form Section -->
+    <section id="contacto" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-lux-border">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            
+            <div class="lg:col-span-5 space-y-5">
+                <span class="text-[9px] uppercase font-semibold tracking-[0.3em] text-lux-gold">Socio Estratégico Local</span>
+                <h3 class="text-3xl sm:text-4xl font-light font-serif tracking-tight text-lux-text">Conserjería Patrimonial</h3>
+                <p class="text-sm text-lux-muted font-light leading-relaxed">
+                    Nuestros analistas especializados estructurarán una propuesta financiera premium adaptada exactamente a sus requerimientos de rentabilidad, plazos y perfil de riesgo.
+                </p>
+                <div class="space-y-3.5 pt-3 text-xs text-lux-muted font-light">
+                    <p><strong><i class="fa-solid fa-location-dot text-lux-gold mr-2.5"></i> Puerto Madero:</strong> Av. del Libertador 1240, Buenos Aires</p>
+                    <p><strong><i class="fa-solid fa-location-dot text-lux-gold mr-2.5"></i> La Plata:</strong> Calle 48 N° 620, Centro Cívico</p>
+                    <p><strong><i class="fa-solid fa-envelope text-lux-gold mr-2.5"></i> Correo:</strong> inversiones@peterspuhl.com</p>
+                    <p><strong><i class="fa-solid fa-phone text-lux-gold mr-2.5"></i> Teléfono:</strong> +54 (221) 540-9900</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 p-6 sm:p-8 bg-white border border-lux-border shadow-sm">
+                <form @submit.prevent="isAiChatOpen = true; chatInput = 'Estimados directores de PetersPuhl, acabo de remitir mi consulta desde el portal curado. Deseo programar un zoom para discutir oportunidades de inversión.'; enviarMensajeIA();" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted mb-1.5">Nombre y Apellido</label>
+                        <input type="text" required class="w-full p-3 text-xs bg-lux-bg focus:ring-1 focus:ring-lux-gold text-lux-text border border-lux-border focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted mb-1.5">Correo Electrónico</label>
+                        <input type="email" required class="w-full p-3 text-xs bg-lux-bg focus:ring-1 focus:ring-lux-gold text-lux-text border border-lux-border focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[9px] uppercase tracking-wider font-semibold text-lux-muted mb-1.5">Mensaje Privado</label>
+                        <textarea rows="3" required class="w-full p-3 text-xs bg-lux-bg focus:ring-1 focus:ring-lux-gold text-lux-text border border-lux-border focus:outline-none"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" 
+                                class="w-full py-3.5 text-[10px] font-semibold uppercase tracking-widest text-center bg-lux-text text-white hover:bg-lux-gold transition-all duration-300">
+                            Enviar Mensaje & Solicitar Reunión Virtual <i class="fa-solid fa-paper-plane ml-1"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- General Elegant Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 py-10 border-t border-lux-border text-xs flex flex-col sm:flex-row justify-between items-center gap-5 text-center sm:text-left text-lux-muted">
+        <div>
+            <p class="font-semibold text-lux-text">© 2026 PetersPuhl Company. Todos los derechos reservados.</p>
+            <p class="font-light mt-1 max-w-lg">Buscador y plataforma integrada de inversiones curadas bajo normas de alta confidencialidad y prestigio en la República Argentina.</p>
+        </div>
+        <div class="flex gap-5 text-[10px] uppercase font-semibold tracking-wider">
+            <a href="#" class="hover:text-lux-gold transition-colors">Términos del Portal</a>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE HUB: FLOATING COMPONENT DRAWER -->
+    <div class="fixed bottom-5 left-5 z-50 flex flex-col items-start gap-2.5">
+        
+        <!-- Premium AI Assistant Chat Interface Drawer -->
+        <div x-show="isAiChatOpen" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 translate-y-10 scale-95"
+             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+             x-transition:leave-end="opacity-0 translate-y-10 scale-95"
+             class="w-72 sm:w-85 h-96 p-4 bg-white border border-lux-border flex flex-col justify-between mb-2 shadow-2xl rounded-none text-lux-text"
+             style="display: none;">
+            
+            <div class="flex items-center justify-between pb-2 border-b border-lux-border">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-lux-gold">Conserje Inteligente PetersPuhl</span>
+                </div>
+                <button @click="isAiChatOpen = false" class="text-xs font-semibold text-lux-muted hover:text-lux-text"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div class="flex-1 overflow-y-auto py-3 space-y-3.5 text-xs font-light" id="chat-history-container">
+                <template x-for="msg in chatMessages">
+                    <div class="flex flex-col" :class="msg.sender === 'user' ? 'items-end' : 'items-start'">
+                        <div class="p-3 max-w-[85%] text-xs leading-relaxed" 
+                             :class="msg.sender === 'user' ? 'bg-lux-text text-white rounded-none shadow-sm' : 'bg-lux-bg text-lux-text border border-lux-border/80'"
+                             x-text="msg.text">
+                        </div>
+                        <span class="text-[8px] opacity-40 mt-1 font-mono" x-text="msg.time"></span>
+                    </div>
+                </template>
+                
+                <div x-show="aiIsTyping" class="flex items-center gap-1.5 p-2 bg-lux-bg border border-lux-border/40 w-14 justify-center" style="display: none;">
+                    <span class="w-1.5 h-1.5 bg-lux-gold rounded-full animate-bounce"></span>
+                    <span class="w-1.5 h-1.5 bg-lux-gold rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                    <span class="w-1.5 h-1.5 bg-lux-gold rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                </div>
+            </div>
+
+            <!-- Inputs and prompt triggers -->
+            <div class="flex gap-2 pt-2 border-t border-lux-border">
+                <input type="text" 
+                       x-model="chatInput"
+                       @keydown.enter.prevent="enviarMensajeIA"
+                       placeholder="Consulte sobre rentabilidad o pliegos..." 
+                       class="flex-1 p-2 text-xs bg-lux-bg text-lux-text border border-lux-border focus:outline-none focus:ring-1 focus:ring-lux-gold">
+                <button @click="enviarMensajeIA"
+                        class="px-4 py-1 text-[10px] font-semibold uppercase tracking-wider bg-lux-text text-white hover:bg-lux-gold transition-colors duration-300">
+                    Enviar
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Quick-Links Navigation Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2.5 items-center">
+            
+            <a href="https://wa.me/5492215409900?text=Hola!%20Deseo%20obtener%20asesoría%20sobre%20las%20inversiones%20y%20desarrollos%20de%20PetersPuhl%20Company." 
+               target="_blank" 
+               class="h-11 w-11 sm:h-12 sm:w-12 rounded-none flex items-center justify-center text-white bg-green-600 hover:scale-105 shadow-md transition-all duration-300"
+               title="WhatsApp Directo">
+                <i class="fa-brands fa-whatsapp text-lg sm:text-xl"></i>
+            </a>
+
+            <a href="https://instagram.com/peterspuhl" 
+               target="_blank" 
+               class="h-11 w-11 sm:h-12 sm:w-12 rounded-none flex items-center justify-center text-white bg-gradient-to-tr from-yellow-600 via-pink-600 to-purple-700 hover:scale-105 shadow-md transition-all duration-300"
+               title="Instagram Oficial">
+                <i class="fa-brands fa-instagram text-lg sm:text-xl"></i>
+            </a>
+
+            <button @click="isAiChatOpen = !isAiChatOpen" 
+                    class="h-11 w-11 sm:h-12 sm:w-12 rounded-none flex items-center justify-center text-white bg-lux-text hover:bg-lux-gold transition-all duration-300 shadow-md"
+                    title="Consultar Asistente IA">
+                <i class="fa-solid fa-robot text-lg sm:text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+</body>
+</html>
